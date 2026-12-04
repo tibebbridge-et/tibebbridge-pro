@@ -60,7 +60,7 @@
     .card h2 { font-size: 19px; margin-bottom: 10px; color: var(--accent); }
     .card p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
     .meta { font-size: 13px; color: #cbd5e1; margin-bottom: 14px; }
-    button {
+    button, .btn-link {
       background: var(--accent);
       color: #0b1020;
       border: none;
@@ -70,8 +70,9 @@
       cursor: pointer;
       display: inline-block;
       font-size: 14px;
+      text-decoration: none;
     }
-    button:hover { opacity: 0.92; }
+    button:hover, .btn-link:hover { opacity: 0.92; }
     .box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -129,6 +130,14 @@
       border-radius: 10px;
       border: 1px solid var(--border);
     }
+    .cert-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
     .order-item {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -136,16 +145,42 @@
       padding: 12px 14px;
       margin-top: 10px;
       font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .order-item a {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
     }
     @media print {
-      header, #stories, .controls, button, #order-section { display: none !important; }
+      header, #stories, .controls, button, .btn-link, #order-section, #recentOrders { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
-      .box, .manifest, .stat { background: #fff; color: #000; border-color: #333; }
+      .box, .manifest, .stat, .cert-banner { background: #fff; color: #000; border-color: #333; }
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <section id="publicCertView" class="cert-banner">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center;">
+        <div>
+          <span class="db-status" style="margin-left:0;">OFFICIAL ETTE AUTHENTICITY CERTIFICATE</span>
+          <h2 id="pubCertCode" style="font-size:26px; color:var(--accent); margin-top:8px;">Loading Certificate...</h2>
+          <p id="pubCertSub" style="color:var(--muted); margin-top:4px;">Verifying artisan origin and export record in Supabase...</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="window.print()">Print / Save Certificate</button>
+          <a href="index.html" class="btn-link" style="background:#1e293b; color:#f8fafc;">Open Full Platform</a>
+        </div>
+      </div>
+      <div class="qr-box" id="pubCertDetails" style="margin-top:16px;"></div>
+    </section>
+
     <header>
       <div>
         <span class="badge">KAMA ETHIOPIA • TRACK 1A • ETTE CHALLENGE #01 & #02</span>
@@ -248,7 +283,7 @@
     <section id="order-section" class="box">
       <h2>Global Order Dispatch & Digital QR Authenticity Certificate (ETTE Challenge #01)</h2>
       <p style="color: var(--muted); font-size: 14px;">
-        Create an international order, save it directly to the live Supabase database, and generate a scannable QR authenticity certificate.
+        Create an international order, save it directly to the live Supabase database, trigger Make.com automation, and generate a scannable QR authenticity certificate.
       </p>
 
       <div class="controls">
@@ -284,6 +319,11 @@
           <div style="font-size:13px; color:var(--muted); margin-top:4px;" id="certDetails">
             Craft: Ethiopian Handwoven Gabi • Destination: United States • Artisan Payout Share: 80%
           </div>
+          <div style="margin-top:8px;">
+            <a id="certVerifyLink" href="?cert=ETTE-AUTHENTIC-ORDER-1022" style="color:var(--accent-2); font-size:13px; font-weight:600; text-decoration:none;">
+              Open Public Certificate Verification Link ↗
+            </a>
+          </div>
         </div>
       </div>
 
@@ -297,10 +337,16 @@
   <script>
     const SUPABASE_URL = "https://psdgthdsrxxnahigiwcg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_lCS36VjR0C9Bbggz43dWkA_Tp6oExSZ";
+    const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/a525lg719ndsag18it8tyubf188vtvsa";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const SOLO_RATE_PER_KG = 8913;
     let currentWorkshop = "Shiro Meda";
+
+    function buildVerifyUrl(certCode) {
+      const base = window.location.origin + window.location.pathname;
+      return base + "?cert=" + encodeURIComponent(certCode);
+    }
 
     function selectCraft(name, category, workshop, weight, priceUsd) {
       document.getElementById("selectedItem").value = name;
@@ -339,6 +385,47 @@
         " (Saved ETB " + saved.toLocaleString() + ")";
     }
 
+    async function checkPublicCertificateParam() {
+      const params = new URLSearchParams(window.location.search);
+      const certParam = params.get("cert");
+      if (!certParam) return;
+
+      const banner = document.getElementById("publicCertView");
+      const titleEl = document.getElementById("pubCertCode");
+      const subEl = document.getElementById("pubCertSub");
+      const detailsEl = document.getElementById("pubCertDetails");
+
+      banner.style.display = "block";
+      titleEl.textContent = certParam;
+
+      const { data, error } = await db
+        .from("orders")
+        .select("*")
+        .eq("cert_code", certParam)
+        .limit(1);
+
+      if (error || !data || !data.length) {
+        subEl.textContent = "Certificate code checked. If newly created, ensure it is saved in Supabase orders log.";
+        const verifyUrl = buildVerifyUrl(certParam);
+        detailsEl.innerHTML =
+          '<img src="https://quickchart.io/qr?text=' + encodeURIComponent(verifyUrl) + '&size=140" alt="QR" width="140" height="140" style="border-radius:8px; background:#fff; padding:4px;" />' +
+          '<div><strong>Certificate ID:</strong> ' + certParam + '<br><span style="color:var(--muted); font-size:13px;">Verification URL: ' + verifyUrl + '</span></div>';
+        return;
+      }
+
+      const row = data[0];
+      const verifyUrl = buildVerifyUrl(row.cert_code);
+      subEl.textContent = "Verified Authentic Ethiopian Craft • Inspected & Packed in Addis Ababa (ETTE Protocol)";
+      detailsEl.innerHTML =
+        '<img src="https://quickchart.io/qr?text=' + encodeURIComponent(verifyUrl) + '&size=140" alt="QR" width="140" height="140" style="border-radius:8px; background:#fff; padding:4px;" />' +
+        '<div style="font-size:14px;">' +
+          '<div><strong>Craft Item:</strong> ' + row.craft_item + '</div>' +
+          '<div><strong>Artisan Workshop:</strong> ' + row.workshop + ' (80% Direct Artisan Share: <strong>$' + row.artisan_share_usd + '</strong>)</div>' +
+          '<div><strong>Buyer & Destination:</strong> ' + row.buyer_name + ' — ' + row.buyer_country + '</div>' +
+          '<div><strong>Order Value & Compliance:</strong> $' + row.order_usd + ' • ' + row.risk_status + '</div>' +
+        '</div>';
+    }
+
     async function loadOrdersFromSupabase() {
       const badge = document.getElementById("dbStatusBadge");
       const list = document.getElementById("recentOrders");
@@ -360,20 +447,37 @@
         return;
       }
 
-      list.innerHTML = data.map(row =>
-        '<div class="order-item">' +
-          '<strong>' + row.cert_code + '</strong> — ' + row.craft_item +
-          ' for <strong>' + row.buyer_name + '</strong> (' + row.buyer_country + ') | ' +
-          'Order: <strong>$' + row.order_usd + '</strong> | Artisan 80% Share: <strong>$' + row.artisan_share_usd + '</strong> | ' +
-          'Status: <strong>' + row.risk_status + '</strong>' +
-        '</div>'
-      ).join("");
+      list.innerHTML = data.map(row => {
+        const vUrl = buildVerifyUrl(row.cert_code);
+        return '<div class="order-item">' +
+          '<div>' +
+            '<strong>' + row.cert_code + '</strong> — ' + row.craft_item +
+            ' for <strong>' + row.buyer_name + '</strong> (' + row.buyer_country + ') | ' +
+            'Order: <strong>$' + row.order_usd + '</strong> | Artisan 80% Share: <strong>$' + row.artisan_share_usd + '</strong> | ' +
+            'Status: <strong>' + row.risk_status + '</strong>' +
+          '</div>' +
+          '<a href="' + vUrl + '" target="_blank" rel="noopener noreferrer">Verify Cert ↗</a>' +
+        '</div>';
+      }).join("");
+    }
+
+    async function sendToMakeWebhook(payload) {
+      if (!MAKE_WEBHOOK_URL) return;
+      try {
+        await fetch(MAKE_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn("Make webhook call notice:", e);
+      }
     }
 
     async function createOrderRecord() {
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
-      btn.textContent = "Saving to Supabase...";
+      btn.textContent = "Saving & Dispatching...";
 
       const buyer = document.getElementById("buyerName").value.trim() || "International Buyer";
       const country = document.getElementById("buyerCountry").value;
@@ -385,11 +489,25 @@
       const certCode = "ETTE-AUTHENTIC-ORDER-" + randomNum;
       const artisanShareUsd = Number((usd * 0.8).toFixed(2));
       const riskFlag = usd >= 500 ? "HIGH RISK (>= $500 Held for Audit)" : "Safe / Verified";
+      const verifyUrl = buildVerifyUrl(certCode);
 
-      document.getElementById("qrImage").src = "https://quickchart.io/qr?text=" + encodeURIComponent(certCode) + "&size=130";
+      document.getElementById("qrImage").src = "https://quickchart.io/qr?text=" + encodeURIComponent(verifyUrl) + "&size=130";
       document.getElementById("certTitle").textContent = "Certificate ID: " + certCode;
       document.getElementById("certDetails").textContent =
         "Craft: " + craft + " • Workshop: " + workshop + " • Buyer: " + buyer + " (" + country + ") • Artisan Share (80%): $" + artisanShareUsd + " • Status: " + riskFlag;
+      document.getElementById("certVerifyLink").href = verifyUrl;
+
+      const recordPayload = {
+        cert_code: certCode,
+        craft_item: craft,
+        workshop: workshop,
+        buyer_name: buyer,
+        buyer_country: country,
+        order_usd: usd,
+        artisan_share_usd: artisanShareUsd,
+        risk_status: riskFlag,
+        verify_url: verifyUrl
+      };
 
       const { error } = await db.from("orders").insert([{
         cert_code: certCode,
@@ -402,6 +520,8 @@
         risk_status: riskFlag
       }]);
 
+      await sendToMakeWebhook(recordPayload);
+
       btn.disabled = false;
       btn.textContent = "Generate & Save Order to Database";
 
@@ -413,6 +533,7 @@
     }
 
     calculateConsolidation();
+    checkPublicCertificateParam();
     loadOrdersFromSupabase();
   </script>
 </body>
