@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TibebBridge Pro — ETTE Global Craft & Export Consolidation</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --accent: #eab308;
+      --accent-2: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 24px; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #162242, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 32px; margin-bottom: 10px; }
+    .subtitle { color: var(--muted); max-width: 760px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 24px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 { font-size: 19px; margin-bottom: 10px; color: var(--accent); }
+    .card p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+    .meta { font-size: 13px; color: #cbd5e1; margin-bottom: 14px; }
+    button {
+      background: var(--accent);
+      color: #0b1020;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    .calc-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .calc-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      color: var(--text);
+    }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .stat {
+      background: #0b1020;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--accent-2); margin-top: 4px; }
+    .links a {
+      display: inline-block;
+      margin-right: 14px;
+      margin-top: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">KAMA ETHIOPIA • TRACK 1A • ETTE CHALLENGE #01 & #02</div>
+      <h1>TibebBridge Pro</h1>
+      <p class="subtitle">
+        Connecting Ethiopia's artisans with global buyers—combining authentic artisan stories & QR verification
+        with ETTE warehouse export consolidation to cut single-parcel shipping costs (ETB 8,913/kg) and route
+        transparent 80% payouts.
+      </p>
+      <div class="links">
+        <a href="#stories">Artisan Stories</a>
+        <a href="#consolidation">Export Consolidation Engine</a>
+        <a href="https://google.com" target="_blank" rel="noopener noreferrer">2:18 Demo Video (Drive)</a>
+      </div>
+    </header>
+
+    <section id="stories" class="grid">
+      <div class="card">
+        <h2>Ethiopian Handwoven Gabi</h2>
+        <p>Handwoven in Shiro Meda using traditional cotton spinning and cultural tibeb patterns passed down through generations.</p>
+        <div class="meta">Category: Weaving • Workshop: Shiro Meda • Artisan Share: 80% (Telebirr)</div>
+        <button onclick="selectCraft('Ethiopian Handwoven Gabi', 1.8)">Add to Consolidation Batch (1.8 kg)</button>
+      </div>
+
+      <div class="card">
+        <h2>Addis Heritage Tibeb Shawl</h2>
+        <p>Crafted with fine cotton threads and verified with an ETTE authenticity QR certificate sent directly to international buyers.</p>
+        <div class="meta">Category: Weaving • Workshop: Shiro Meda • Artisan Share: 80% (Telebirr)</div>
+        <button onclick="selectCraft('Addis Heritage Tibeb Shawl', 0.9)">Add to Consolidation Batch (0.9 kg)</button>
+      </div>
+
+      <div class="card">
+        <h2>Merkato Artisan Craft Parcel</h2>
+        <p>Inspected and packed for consolidated air/export dispatch from Addis Ababa with automated status tracking.</p>
+        <div class="meta">Category: Craft • Workshop: Merkato / Piassa • Artisan Share: 80% (Telebirr)</div>
+        <button onclick="selectCraft('Merkato Artisan Craft Parcel', 1.5)">Add to Consolidation Batch (1.5 kg)</button>
+      </div>
+    </section>
+
+    <section id="consolidation" class="calc-box">
+      <h2>Smart Export Consolidation Engine ("Shipping Together" — ETTE Challenge #02)</h2>
+      <p style="color: var(--muted); font-size: 14px;">
+        Batches individual artisan orders at the ETTE warehouse instead of shipping single parcels at ETB 8,913/kg.
+      </p>
+
+      <div class="calc-controls">
+        <div>
+          <label for="selectedItem">Selected Craft Item</label>
+          <input id="selectedItem" type="text" value="Ethiopian Handwoven Gabi" />
+        </div>
+        <div>
+          <label for="ordersCount">Orders in Consolidated Batch</label>
+          <input id="ordersCount" type="number" min="1" max="100" value="6" oninput="calculateConsolidation()" />
+        </div>
+        <div>
+          <label for="weightPerOrder">Avg. Weight per Order (kg)</label>
+          <input id="weightPerOrder" type="number" step="0.1" min="0.2" max="50" value="1.5" oninput="calculateConsolidation()" />
+        </div>
+        <div>
+          <label for="destination">Destination Hub</label>
+          <select id="destination" onchange="calculateConsolidation()">
+            <option value="0.62">United States (DHL/EMS Hub)</option>
+            <option value="0.65">Europe (Frankfurt/London Hub)</option>
+            <option value="0.68">Middle East / Asia Hub</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="stat">
+          <div class="stat-label">Solo Parcel Rate (ETB 8,913/kg)</div>
+          <div class="stat-val" id="soloCost">ETB 80,217</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Consolidated Batch Cost</div>
+          <div class="stat-val" id="batchCost">ETB 49,735</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Estimated Freight Savings</div>
+          <div class="stat-val" id="savings">ETB 30,482 (38%)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total Batch Weight & QR Cert</div>
+          <div class="stat-val" id="batchMeta">9.0 kg • QR Ready</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SOLO_RATE_PER_KG = 8913;
+
+    function selectCraft(name, weight) {
+      document.getElementById("selectedItem").value = name;
+      document.getElementById("weightPerOrder").value = weight;
+      calculateConsolidation();
+      document.getElementById("consolidation").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function calculateConsolidation() {
+      const orders = Math.max(1, Number(document.getElementById("ordersCount").value) || 1);
+      const weightEach = Math.max(0.1, Number(document.getElementById("weightPerOrder").value) || 1);
+      const factor = Number(document.getElementById("destination").value) || 0.62;
+
+      const totalWeight = orders * weightEach;
+      const soloTotal = Math.round(totalWeight * SOLO_RATE_PER_KG);
+      const consolidatedTotal = Math.round(soloTotal * factor);
+      const saved = Math.max(0, soloTotal - consolidatedTotal);
+      const pctSaved = Math.round((saved / soloTotal) * 100);
+
+      document.getElementById("soloCost").textContent = "ETB " + soloTotal.toLocaleString();
+      document.getElementById("batchCost").textContent = "ETB " + consolidatedTotal.toLocaleString();
+      document.getElementById("savings").textContent = "ETB " + saved.toLocaleString() + " (" + pctSaved + "%)";
+      document.getElementById("batchMeta").textContent = totalWeight.toFixed(1) + " kg • QR Ready";
+    }
+
+    calculateConsolidation();
+  </script>
+</body>
+</html>
