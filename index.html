@@ -661,5 +661,106 @@
     </div>
   </div>
 </section>
+ <!-- Parcel-by-Parcel 7-Chain Status & Cost Calculator -->
+<section id="parcel-chain-engine" style="max-width: 1100px; margin: 24px auto; padding: 24px; border-radius: 14px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; font-family: system-ui, -apple-system, sans-serif;">
+  <h2 style="margin: 0 0 8px; font-size: 20px; color: #ffffff;">
+    Parcel-by-Parcel 7-Chain Status &amp; Consolidation Calculator
+  </h2>
+  <p style="margin: 0 0 18px; font-size: 13px; color: #cbd5e1;">
+    Enter parcel details to compute artisan payout, consolidated shipping vs. ETB 8,913 solo 1 kg benchmark, and live status across all 7 pillars.
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Parcel ID / Cert</label>
+      <input id="p_id" type="text" value="ETTE-P-001" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Order Value (USD)</label>
+      <input id="p_order_usd" type="number" value="120" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Artisan Share (%)</label>
+      <input id="p_artisan_pct" type="number" value="80" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Consolidated Batch Parcels</label>
+      <input id="p_batch_count" type="number" value="10" min="1" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">1. Story Status</label>
+      <select id="p_story" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+        <option value="Story &amp; QR Attached">Story &amp; QR Attached</option>
+        <option value="Story Pending">Story Pending</option>
+      </select>
+    </div>
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">3 &amp; 4. Export / Shipping</label>
+      <select id="p_shipping" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+        <option value="Consolidated in ETTE Hub">Consolidated in ETTE Hub</option>
+        <option value="Dispatched via Cargo/Post">Dispatched via Cargo/Post</option>
+        <option value="Delivered to Door">Delivered to Door</option>
+      </select>
+    </div>
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">5. Duties Status</label>
+      <select id="p_duties" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+        <option value="Duties Cleared">Duties Cleared</option>
+        <option value="Customs Review">Customs Review</option>
+      </select>
+    </div>
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">6. Returns Status</label>
+      <select id="p_returns" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+        <option value="No Return">No Return</option>
+        <option value="Return In Progress">Return In Progress</option>
+      </select>
+    </div>
+    <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">7. Service &amp; Risk</label>
+      <select id="p_risk" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+        <option value="Safe">Safe</option>
+        <option value="HIGH RISK">HIGH RISK</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="button" onclick="updateParcelChain()" style="padding: 10px 16px; border-radius: 8px; border: none; background: #10b981; color: #052e16; font-weight: 700; cursor: pointer;">
+    Calculate &amp; Update Parcel Chain
+  </button>
+
+  <div id="p_result_box" style="margin-top: 18px; padding: 16px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; font-size: 13px; line-height: 1.6;"></div>
+</section>
+
+<script>
+function updateParcelChain() {
+  const pid = document.getElementById("p_id").value || "ETTE-P-001";
+  const orderUsd = parseFloat(document.getElementById("p_order_usd").value) || 0;
+  const artisanPct = parseFloat(document.getElementById("p_artisan_pct").value) || 0;
+  const batchCount = Math.max(1, parseInt(document.getElementById("p_batch_count").value, 10) || 1);
+
+  const story = document.getElementById("p_story").value;
+  const shipping = document.getElementById("p_shipping").value;
+  const duties = document.getElementById("p_duties").value;
+  const returnsStatus = document.getElementById("p_returns").value;
+  const risk = document.getElementById("p_risk").value;
+
+  const artisanIncomeUsd = ((orderUsd * artisanPct) / 100).toFixed(2);
+  const soloShippingEtb = 8913;
+  // Illustrative batch consolidation reduction model (shared linehaul + hub handling)
+  const consolidatedParcelEtb = Math.round((soloShippingEtb / batchCount) + 1200);
+  const estSavingsEtb = Math.max(0, soloShippingEtb - consolidatedParcelEtb);
+
+  document.getElementById("p_result_box").innerHTML = `
+    <div><strong>Parcel:</strong> ${pid} | <strong>2. Payment &amp; Artisan Income:</strong> $${orderUsd.toFixed(2)} order → <strong>$${artisanIncomeUsd}</strong> artisan share</div>
+    <div><strong>4. Shipping Comparison:</strong> Solo 1 kg = ETB ${soloShippingEtb.toLocaleString()} vs. Batch (${batchCount} parcels) Est. = <strong>ETB ${consolidatedParcelEtb.toLocaleString()}</strong> (Est. Savings: <strong>ETB ${estSavingsEtb.toLocaleString()}</strong>)</div>
+    <div><strong>1. Story:</strong> ${story} | <strong>3 &amp; 4. Export/Shipping:</strong> ${shipping} | <strong>5. Duties:</strong> ${duties} | <strong>6. Returns:</strong> ${returnsStatus} | <strong>7. Service &amp; Risk:</strong> <strong>${risk}</strong></div>
+  `;
+}
+updateParcelChain();
+</script> 
 </body>
 </html>
