@@ -707,8 +707,8 @@
     <div>
       <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">3 &amp; 4. Export / Shipping</label>
       <select id="p_shipping" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
-        <option value="Consolidated in ETTE Hub">Consolidated in ETTE Hub</option>
-        <option value="Dispatched via Cargo/Post">Dispatched via Cargo/Post</option>
+        <option value="Consolidated in ETTE Hub (Ethio Post)">Consolidated in ETTE Hub (Ethio Post)</option>
+        <option value="Consolidated in ETTE Hub (Ethiopian Cargo)">Consolidated in ETTE Hub (Ethiopian Cargo)</option>
         <option value="Delivered to Door">Delivered to Door</option>
       </select>
     </div>
@@ -829,6 +829,7 @@ updateParcelChain();
           <th style="padding: 8px;">Payment</th>
           <th style="padding: 8px;">Artisan Income</th>
         </tr>
+        <th style="padding: 8px;">7-Chain Status</th>
       </thead>
       <tbody id="pilot_ledger_body"></tbody>
     </table>
@@ -837,9 +838,9 @@ updateParcelChain();
 
 <script>
 const pilotParcels = [
-  { pid: "ETTE-P-001", country: "USA", shipEtb: 2091, days: 6, paid: "Paid", artisanUsd: 96.00 },
-  { pid: "ETTE-P-002", country: "Germany", shipEtb: 2240, days: 5, paid: "Paid", artisanUsd: 112.00 },
-  { pid: "ETTE-P-003", country: "UK", shipEtb: 2150, days: 6, paid: "Paid", artisanUsd: 84.00 }
+  { pid: "ETTE-P-001", country: "USA", shipEtb: 2091, days: 6, paid: "Paid", artisanUsd: 96.00, chainSummary: "Story OK | ETTE Hub (Ethio Post) | Duties Cleared | No Return | Safe" },
+  { pid: "ETTE-P-002", country: "Germany", shipEtb: 2240, days: 5, paid: "Paid", artisanUsd: 112.00, chainSummary: "Story OK | ETTE Hub (Ethiopian Cargo) | Duties Cleared | No Return | Safe" },
+  { pid: "ETTE-P-003", country: "UK", shipEtb: 2150, days: 6, paid: "Paid", artisanUsd: 84.00, chainSummary: "Story OK | Delivered to Door | Duties Cleared | No Return | Safe" }
 ];
 
 function renderPilotLedger() {
@@ -883,6 +884,7 @@ function renderPilotLedger() {
       <td style="padding: 8px;">${p.days} days</td>
       <td style="padding: 8px;">${p.paid}</td>
       <td style="padding: 8px; font-weight: 600;">$${p.artisanUsd.toFixed(2)}</td>
+      <td style="padding: 8px; font-size: 12px; color: #cbd5e1;">${p.chainSummary || "Verified"}</td>
     </tr>
   `).join("");
 }
@@ -895,7 +897,14 @@ function addPilotParcel() {
   const artisanUsd = parseFloat(document.getElementById("l_artisan_usd").value) || 0;
   const paid = document.getElementById("l_paid").value;
 
-  pilotParcels.push({ pid, country, shipEtb, days, paid, artisanUsd });
+  const storyVal = document.getElementById("p_story") ? document.getElementById("p_story").value : "Story OK";
+  const shipRouteVal = document.getElementById("p_shipping") ? document.getElementById("p_shipping").value : "ETTE Hub";
+  const dutiesVal = document.getElementById("p_duties") ? document.getElementById("p_duties").value : "Duties Cleared";
+  const returnsVal = document.getElementById("p_returns") ? document.getElementById("p_returns").value : "No Return";
+  const riskVal = document.getElementById("p_risk") ? document.getElementById("p_risk").value : "Safe";
+  const chainSummary = `${storyVal} | ${shipRouteVal} | ${dutiesVal} | ${returnsVal} | ${riskVal}`;
+
+  pilotParcels.push({ pid, country, shipEtb, days, paid, artisanUsd, chainSummary });
   renderPilotLedger();
 }
 
