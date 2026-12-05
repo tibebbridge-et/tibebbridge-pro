@@ -698,6 +698,13 @@
       </select>
     </div>
     <div>
+      <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">2. Payment Status</label>
+      <select id="p_payment" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+        <option value="Paid &amp; Share Logged">Paid &amp; Share Logged</option>
+        <option value="Payment Pending">Payment Pending</option>
+      </select>
+    </div>
+    <div>
       <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">3 &amp; 4. Export / Shipping</label>
       <select id="p_shipping" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
         <option value="Consolidated in ETTE Hub">Consolidated in ETTE Hub</option>
@@ -748,6 +755,7 @@ function updateParcelChain() {
   const returnsStatus = document.getElementById("p_returns").value;
   const risk = document.getElementById("p_risk").value;
 
+  const paymentStatus = document.getElementById("p_payment").value;
   const artisanIncomeUsd = ((orderUsd * artisanPct) / 100).toFixed(2);
   const soloShippingEtb = 8913;
   // Illustrative batch consolidation reduction model (shared linehaul + hub handling)
@@ -755,9 +763,9 @@ function updateParcelChain() {
   const estSavingsEtb = Math.max(0, soloShippingEtb - consolidatedParcelEtb);
 
   document.getElementById("p_result_box").innerHTML = `
-    <div><strong>Parcel:</strong> ${pid} | <strong>2. Payment &amp; Artisan Income:</strong> $${orderUsd.toFixed(2)} order → <strong>$${artisanIncomeUsd}</strong> artisan share</div>
+    <div><strong>Parcel:</strong> ${pid} | <strong>2. Payment &amp; Artisan Income:</strong> ${paymentStatus} — $${orderUsd.toFixed(2)} order → <strong>$${artisanIncomeUsd}</strong> artisan share</div>
     <div><strong>4. Shipping Comparison:</strong> Solo 1 kg = ETB ${soloShippingEtb.toLocaleString()} vs. Batch (${batchCount} parcels) Est. = <strong>ETB ${consolidatedParcelEtb.toLocaleString()}</strong> (Est. Savings: <strong>ETB ${estSavingsEtb.toLocaleString()}</strong>)</div>
-    <div><strong>1. Story:</strong> ${story} | <strong>3 &amp; 4. Export/Shipping:</strong> ${shipping} | <strong>5. Duties:</strong> ${duties} | <strong>6. Returns:</strong> ${returnsStatus} | <strong>7. Service &amp; Risk:</strong> <strong>${risk}</strong></div>
+    <div><strong>1. Story:</strong> ${story} | <strong>2. Payment:</strong> ${paymentStatus} | <strong>3 &amp; 4. Export/Shipping:</strong> ${shipping} | <strong>5. Duties:</strong> ${duties} | <strong>6. Returns:</strong> ${returnsStatus} | <strong>7. Service &amp; Risk:</strong> <strong>${risk}</strong></div>
   `;
 }
 updateParcelChain();
