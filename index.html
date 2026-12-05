@@ -769,6 +769,137 @@ function updateParcelChain() {
   `;
 }
 updateParcelChain();
+</script>
+ <!-- 12-Week Pilot Live Ledger & KPI Rollup -->
+<section id="pilot-ledger-section" style="max-width: 1100px; margin: 24px auto; padding: 24px; border-radius: 14px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; font-family: system-ui, -apple-system, sans-serif;">
+  <h2 style="margin: 0 0 8px; font-size: 20px; color: #ffffff;">
+    12-Week Pilot Live Ledger &amp; KPI Tracker (ETTE 02)
+  </h2>
+  <p style="margin: 0 0 16px; font-size: 13px; color: #cbd5e1;">
+    Log dispatched parcels to track the 4 mandatory 12-week pilot metrics in real time.
+  </p>
+
+  <!-- 4 Live KPI Summary Boxes -->
+  <div id="pilot_kpi_summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px;"></div>
+
+  <!-- Quick Log Form -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px;">
+    <div>
+      <label style="display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Parcel ID</label>
+      <input id="l_pid" type="text" value="ETTE-P-004" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Destination Country</label>
+      <input id="l_country" type="text" value="USA" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Shipping / Parcel (ETB)</label>
+      <input id="l_ship_etb" type="number" value="2091" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Delivery Days</label>
+      <input id="l_days" type="number" value="6" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Artisan Paid (USD)</label>
+      <input id="l_artisan_usd" type="number" value="96" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Payment Status</label>
+      <select id="l_paid" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;">
+        <option value="Paid">Paid</option>
+        <option value="Pending">Pending</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="button" onclick="addPilotParcel()" style="padding: 9px 16px; border-radius: 8px; border: none; background: #38bdf8; color: #082f49; font-weight: 700; cursor: pointer; margin-bottom: 16px;">
+    + Add Parcel to 12-Week Pilot Ledger
+  </button>
+
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+      <thead>
+        <tr style="border-bottom: 1px solid #334155; color: #94a3b8;">
+          <th style="padding: 8px;">Parcel</th>
+          <th style="padding: 8px;">Country</th>
+          <th style="padding: 8px;">Shipping (ETB)</th>
+          <th style="padding: 8px;">vs. ETB 8,913</th>
+          <th style="padding: 8px;">Delivery</th>
+          <th style="padding: 8px;">Payment</th>
+          <th style="padding: 8px;">Artisan Income</th>
+        </tr>
+      </thead>
+      <tbody id="pilot_ledger_body"></tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+const pilotParcels = [
+  { pid: "ETTE-P-001", country: "USA", shipEtb: 2091, days: 6, paid: "Paid", artisanUsd: 96.00 },
+  { pid: "ETTE-P-002", country: "Germany", shipEtb: 2240, days: 5, paid: "Paid", artisanUsd: 112.00 },
+  { pid: "ETTE-P-003", country: "UK", shipEtb: 2150, days: 6, paid: "Paid", artisanUsd: 84.00 }
+];
+
+function renderPilotLedger() {
+  const totalOrders = pilotParcels.length;
+  const uniqueCountries = [...new Set(pilotParcels.map(p => p.country.trim()))];
+  const avgShipEtb = totalOrders ? Math.round(pilotParcels.reduce((s, p) => s + p.shipEtb, 0) / totalOrders) : 0;
+  const avgDays = totalOrders ? (pilotParcels.reduce((s, p) => s + p.days, 0) / totalOrders).toFixed(1) : 0;
+  const paidCount = pilotParcels.filter(p => p.paid === "Paid").length;
+  const paidPct = totalOrders ? Math.round((paidCount / totalOrders) * 100) : 0;
+  const totalArtisanUsd = pilotParcels.reduce((s, p) => s + p.artisanUsd, 0).toFixed(2);
+
+  document.getElementById("pilot_kpi_summary").innerHTML = `
+    <div style="padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid #334155;">
+      <div style="font-size: 11px; color: #94a3b8;">1. Orders &amp; Countries Reached</div>
+      <div style="font-size: 18px; font-weight: 700; color: #6ee7b7; margin-top: 4px;">${totalOrders} Orders / ${uniqueCountries.length} Countries</div>
+      <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">${uniqueCountries.join(", ")}</div>
+    </div>
+    <div style="padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid #334155;">
+      <div style="font-size: 11px; color: #94a3b8;">2. Avg Shipping vs. Solo (ETB 8,913)</div>
+      <div style="font-size: 18px; font-weight: 700; color: #6ee7b7; margin-top: 4px;">ETB ${avgShipEtb.toLocaleString()} / parcel</div>
+      <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Saved ETB ${(8913 - avgShipEtb).toLocaleString()} avg vs. solo</div>
+    </div>
+    <div style="padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid #334155;">
+      <div style="font-size: 11px; color: #94a3b8;">3. Delivery Time &amp; Payment Success</div>
+      <div style="font-size: 18px; font-weight: 700; color: #6ee7b7; margin-top: 4px;">${avgDays} Days / ${paidPct}% Paid</div>
+      <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Door-to-door pilot tracking</div>
+    </div>
+    <div style="padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid #334155;">
+      <div style="font-size: 11px; color: #94a3b8;">4. Total Income Paid to Artisans</div>
+      <div style="font-size: 18px; font-weight: 700; color: #6ee7b7; margin-top: 4px;">$${totalArtisanUsd}</div>
+      <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Transparent per-sale payout</div>
+    </div>
+  `;
+
+  document.getElementById("pilot_ledger_body").innerHTML = pilotParcels.map(p => `
+    <tr style="border-bottom: 1px solid #1e293b;">
+      <td style="padding: 8px; font-weight: 600;">${p.pid}</td>
+      <td style="padding: 8px;">${p.country}</td>
+      <td style="padding: 8px;">ETB ${p.shipEtb.toLocaleString()}</td>
+      <td style="padding: 8px; color: #6ee7b7;">-ETB ${(8913 - p.shipEtb).toLocaleString()}</td>
+      <td style="padding: 8px;">${p.days} days</td>
+      <td style="padding: 8px;">${p.paid}</td>
+      <td style="padding: 8px; font-weight: 600;">$${p.artisanUsd.toFixed(2)}</td>
+    </tr>
+  `).join("");
+}
+
+function addPilotParcel() {
+  const pid = document.getElementById("l_pid").value.trim() || ("ETTE-P-00" + (pilotParcels.length + 1));
+  const country = document.getElementById("l_country").value.trim() || "USA";
+  const shipEtb = parseFloat(document.getElementById("l_ship_etb").value) || 0;
+  const days = parseFloat(document.getElementById("l_days").value) || 0;
+  const artisanUsd = parseFloat(document.getElementById("l_artisan_usd").value) || 0;
+  const paid = document.getElementById("l_paid").value;
+
+  pilotParcels.push({ pid, country, shipEtb, days, paid, artisanUsd });
+  renderPilotLedger();
+}
+
+renderPilotLedger();
 </script> 
 </body>
 </html>
